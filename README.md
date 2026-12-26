@@ -5,9 +5,9 @@ Control the robot over your local network. Both clients connect directly to the 
 | Client | Setup |
 | --- | --- |
 | Home Assistant 0.2.7 | [Install with HACS](#install) · [Sparky dashboards](#optional-dashboard) |
-| iPhone 1.1.0 (46) · iOS 17+ | [Download unsigned IPA](downloads/ZigmaFree-1.1.0-46-unsigned.ipa) · [SHA-256](downloads/ZigmaFree-1.1.0-46-unsigned.ipa.sha256) · [Setup and source](ios/README.md) |
+| iPhone 1.2.0 (51) · iOS 17+ | [Download unsigned IPA](downloads/ZigmaFree-1.2.0-51-unsigned.ipa) · [SHA-256](downloads/ZigmaFree-1.2.0-51-unsigned.ipa.sha256) · [Setup and source](ios/README.md) |
 
-Sign the IPA for your device before installation. The iPhone build targets the [RC46 local API](https://github.com/bultza/zigma-spark-980-free/releases/tag/v1.1-rc46). Device and simulator UI checks are still pending.
+Sign the IPA for your device before installation. The iPhone build targets the [RC51 local API](https://github.com/bultza/zigma-spark-980-free/releases/tag/v1.1-rc51). Open **Mehr** for the robot’s own rooms, zones, schedules and advanced controls. The start screen was checked in light and dark mode in the simulator. Physical device and live robot checks are pending. [Changelog](CHANGELOG.md)
 
 Both clients reuse unchanged maps when the robot supplies an ETag. Older agents can still return the full map on every request.
 

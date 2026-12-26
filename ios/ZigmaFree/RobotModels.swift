@@ -55,7 +55,9 @@ struct RobotStatus: Decodable, Equatable {
             return ("Pausiert", "Du kannst die Reinigung fortsetzen.", "pause.fill", "warning")
         case "returning", "BackCharging":
             return ("Fährt zur Station", "Der Roboter sucht seine Ladestation.", "house.fill", "info")
-        case "idle", "Standby", "Hibernating", "CleanDone":
+        case "Hibernating":
+            return ("Schlafmodus", "Der Roboter ruht.", "moon.fill", "secondary")
+        case "idle", "Standby", "CleanDone":
             return ("Bereit", "Der Roboter wartet auf einen Befehl.", "checkmark.circle.fill", "success")
         default:
             return (workingStatus ?? "Status unbekannt", "Warte auf eine aktuelle Rückmeldung.", "questionmark.circle", "secondary")

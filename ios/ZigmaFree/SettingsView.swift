@@ -13,7 +13,7 @@ struct SettingsView: View {
         Form {
             Section {
                 LabeledContent {
-                    TextField("192.168.2.60:8765", text: $address)
+                    TextField("zigma.local:8765", text: $address)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -100,7 +100,7 @@ struct SettingsView: View {
                 HStack {
                     Text("App")
                     Spacer()
-                    Text("Zigma Free · 1.0")
+                    Text("Zigma Free · 1.2.0")
                         .foregroundStyle(ZigmaPalette.secondaryInk)
                 }
                 HStack {

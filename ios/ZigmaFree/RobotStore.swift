@@ -15,12 +15,14 @@ final class RobotStore: ObservableObject {
     @Published private(set) var successCount = 0
     @Published var baseAddress: String
 
+    @Published private(set) var connectionID = UUID()
+    var webURL: URL? { client?.baseURL }
     private var credential: String?
     private var client: RobotClient?
     private var pollingTask: Task<Void, Never>?
 
     init() {
-        baseAddress = UserDefaults.standard.string(forKey: "robot-address") ?? "192.168.2.60:8765"
+        baseAddress = UserDefaults.standard.string(forKey: "robot-address") ?? ""
         credential = KeychainStore.read()
         hasStoredCredential = credential != nil
         if let credential { client = try? RobotClient(address: baseAddress, token: credential) }
@@ -64,12 +66,13 @@ final class RobotStore: ObservableObject {
         defer { isLoading = false }
         do {
             let latestStatus = try await activeClient.fetchStatus()
+            guard client === activeClient else { return }
             status = latestStatus
             isConnected = true
             errorMessage = nil
             lastUpdated = Date()
-            do { map = try await activeClient.fetchMap() }
-            catch { map = nil }
+            let currentMap = try? await activeClient.fetchMap()
+            if client === activeClient { map = currentMap }
         } catch {
             isConnected = false
             errorMessage = error.localizedDescription
@@ -78,6 +81,10 @@ final class RobotStore: ObservableObject {
 
     func connect(address: String, password: String) async -> Bool {
         guard !isLoading else { return false }
+        if password.isEmpty, (try? RobotClient(address: address, token: "").baseURL) != client?.baseURL {
+            errorMessage = "Bitte gib für diese Adresse das Passwort ein."
+            return false
+        }
         let candidatePassword = password.isEmpty ? credential : password
         guard let candidatePassword, !candidatePassword.isEmpty else {
             errorMessage = "Gib das Roboterpasswort ein."
@@ -96,6 +103,7 @@ final class RobotStore: ObservableObject {
             credential = candidatePassword
             hasStoredCredential = true
             client = candidate
+            connectionID = UUID()
             status = newStatus
             map = newMap
             isConnected = true
@@ -113,6 +121,7 @@ final class RobotStore: ObservableObject {
         KeychainStore.delete()
         credential = nil
         client = nil
+        connectionID = UUID()
         hasStoredCredential = false
         status = nil
         map = nil

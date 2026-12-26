@@ -1,6 +1,12 @@
 # Zigma Free for iPhone
 
-Native SwiftUI app for local Zigma Free control. The `ZigmaFree` iOS target uses bundle ID `de.zigmafree.spark980`, requires iOS 17 or later, and is versioned as 1.1.0 (build 46) to match the RC46 work. It talks directly to the robot's existing HTTP API on port `8765`; there is no web view, relay server, account, or cloud dependency.
+Native SwiftUI app for local Zigma Free control. The `ZigmaFree` iOS target uses bundle ID `de.zigmafree.spark980`, requires iOS 17 or later, and is versioned as 1.2.0 (build 51), targeting the RC51 web interface. It talks directly to the robot's existing HTTP API on port `8765`; the dashboard and live map are native.
+
+## Hybrid controls
+
+Open **Mehr** for rooms, zones, saved maps, schedules and settings. The app loads the robot homepage in an ephemeral WKWebView and selects an existing RC51 navigation item. **Gesamte Weboberfläche** opens the homepage directly. Use Back to return or Reload to retry. Available tools depend on firmware.
+
+The robot page receives the saved key in session storage. Only connect to a trusted robot on a trusted LAN. HTTP is unencrypted. Navigation is restricted to the configured origin. Address entry is manual, with no network scan or Bonjour browsing. If access fails, check the iOS Local Network permission.
 
 ## Included
 
@@ -15,7 +21,7 @@ Native SwiftUI app for local Zigma Free control. The `ZigmaFree` iOS target uses
 ## Connect
 
 1. Install the app on the iPhone and open **Einstellungen**.
-2. Keep `192.168.2.60:8765` if the robot still has that address, or enter its current LAN address.
+2. Enter the robot’s LAN address or its actual .local hostname. The default port is 8765.
 3. Enter the robot access password used by Zigma Free and tap **Verbinden & speichern**.
 4. Allow local-network access when iOS asks.
 

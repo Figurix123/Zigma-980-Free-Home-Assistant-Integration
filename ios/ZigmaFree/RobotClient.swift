@@ -38,7 +38,11 @@ final class RobotClient {
     }
 
     func fetchStatus() async throws -> RobotStatus {
-        try await get("/api/status")
+        let status: RobotStatus = try await get("/api/status")
+        guard status.workingStatus != nil || status.capabilities != nil else {
+            throw RobotClientError.unexpectedResponse
+        }
+        return status
     }
 
     func fetchMap() async throws -> RobotMap {
@@ -101,7 +105,7 @@ final class RobotClient {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: NoRedirect())
         guard let response = response as? HTTPURLResponse else { throw RobotClientError.unexpectedResponse }
         if response.statusCode == 401 { throw RobotClientError.unauthorized }
         if response.statusCode == 304 { return (data, response) }
@@ -122,7 +126,7 @@ final class RobotClient {
               components.user == nil, components.password == nil,
               components.query == nil, components.fragment == nil,
               components.path.isEmpty || components.path == "/" else {
-            throw RobotClientError.invalidAddress("Nutze eine lokale Adresse wie 192.168.2.60 oder zigma.local.")
+            throw RobotClientError.invalidAddress("Nutze eine lokale Adresse wie zigma.local.")
         }
         guard isLocalHost(host) else {
             throw RobotClientError.invalidAddress("Die App ist für dein Heimnetz gedacht. Verwende eine private IP-Adresse oder einen lokalen .local-Namen.")
@@ -135,20 +139,31 @@ final class RobotClient {
 
     private static func isLocalHost(_ host: String) -> Bool {
         if host == "localhost" || host.hasSuffix(".local") { return true }
-        if !host.contains(".") && !host.contains(":") { return true }
-        let parts = host.split(separator: ".")
+        if !host.contains(".") && !host.contains(":") {
+            return host.contains(where: { $0.isLetter }) && !host.hasPrefix("0x")
+        }
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
         if parts.count == 4 {
             let octets = parts.compactMap { UInt8($0) }
-            guard octets.count == 4 else { return false }
+            guard octets.count == 4, octets.map({ String($0) }).joined(separator: ".") == host else { return false }
             if octets[0] == 10 || octets[0] == 127 || octets[0] == 169 && octets[1] == 254 { return true }
             if octets[0] == 192 && octets[1] == 168 { return true }
             if octets[0] == 172 && (16...31).contains(octets[1]) { return true }
         }
         let ipv6 = host.lowercased()
-        return ipv6.hasPrefix("fd") || ipv6.hasPrefix("fc") || ipv6.hasPrefix("fe80:") || ipv6 == "::1"
+        return ipv6.contains(":") && (ipv6.hasPrefix("fd") || ipv6.hasPrefix("fc") || ipv6.hasPrefix("fe80:") || ipv6 == "::1")
     }
 }
 
 private struct CommandResponse: Decodable {
     let accepted: Bool
+}
+
+private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
 }
