@@ -17,7 +17,7 @@ class ZigmaAuthenticationError(ZigmaApiError):
 
 
 class ZigmaLocalApi:
-    """Small async client for the documented v1.1-rc10 endpoints."""
+    """Small async client for the local robot endpoints."""
 
     def __init__(
         self,
@@ -28,12 +28,17 @@ class ZigmaLocalApi:
     ) -> None:
         self._session = session
         self._base_url = f"http://{host}:{port}"
+        self._map_cache: tuple[str, dict[str, Any]] | None = None
         self._headers = {"Authorization": f"Bearer {access_key}"}
 
     async def _request(
         self, method: str, path: str, payload: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         headers = {**self._headers, "X-Zigma-Request": "1"}
+        is_map = method == "GET" and path == "/api/map"
+        cached = self._map_cache if is_map else None
+        if cached:
+            headers["If-None-Match"] = cached[0]
         kwargs: dict[str, Any] = {"headers": headers, "timeout": aiohttp.ClientTimeout(total=8)}
         if payload is not None:
             kwargs["json"] = payload
@@ -43,6 +48,10 @@ class ZigmaLocalApi:
             ) as response:
                 if response.status == 401:
                     raise ZigmaAuthenticationError("Robot rejected the access key")
+                if response.status == 304:
+                    if cached:
+                        return cached[1]
+                    raise ZigmaApiError(f"Unexpected HTTP 304 for {path}")
                 if response.status >= 400:
                     detail = await response.text()
                     raise ZigmaApiError(
@@ -54,6 +63,9 @@ class ZigmaLocalApi:
                     raise ZigmaApiError(f"{method} {path} did not return JSON") from err
                 if not isinstance(result, dict):
                     raise ZigmaApiError(f"{method} {path} returned an unexpected payload")
+                if is_map:
+                    tag = response.headers.get("ETag")
+                    self._map_cache = (tag, result) if tag else None
                 return result
         except ZigmaApiError:
             raise

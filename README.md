@@ -1,8 +1,17 @@
-# Zigma Spark 980 Free for Home Assistant
+# Zigma Spark 980 Free · Home Assistant & iPhone
 
-A local Home Assistant integration for the Zigma Spark 980 Free running the **v1.1-rc10** deployment. It connects to the robot's HTTP agent on your home network and adds native vacuum controls, sensors, schedules, and a live map.
+Control the robot over your local network. Both clients connect directly to the robot and can be used independently.
 
-## What you get
+| Client | Setup |
+| --- | --- |
+| Home Assistant 0.2.7 | [Install with HACS](#install) · [Sparky dashboards](#optional-dashboard) |
+| iPhone 1.1.0 (46) · iOS 17+ | [Download unsigned IPA](downloads/ZigmaFree-1.1.0-46-unsigned.ipa) · [SHA-256](downloads/ZigmaFree-1.1.0-46-unsigned.ipa.sha256) · [Setup and source](ios/README.md) |
+
+Sign the IPA for your device before installation. The iPhone build targets the [RC46 local API](https://github.com/bultza/zigma-spark-980-free/releases/tag/v1.1-rc46). Device and simulator UI checks are still pending.
+
+Both clients reuse unchanged maps when the robot supplies an ETag. Older agents can still return the full map on every request.
+
+## Home Assistant features
 
 | Feature | Home Assistant entity or view |
 | --- | --- |
@@ -64,4 +73,4 @@ This integration does not yet expose saved-map management, map-based area select
 
 ## Source
 
-Based on the public [Zigma Spark 980 Free v1.1-rc10 release](https://github.com/bultza/zigma-spark-980-free/releases/tag/v1.1-rc10).
+The Home Assistant integration was originally based on the public [Zigma Spark 980 Free v1.1-rc10 release](https://github.com/bultza/zigma-spark-980-free/releases/tag/v1.1-rc10).
